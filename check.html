@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>連線檢查</title>
+  <script>
+    // 少載到一個檔案，整頁就會空白：自動重新載入幾次，還是不行就寫出來。
+    // 程式讀不懂（瀏覽器太舊）或檔案對不起來（網頁更新到一半）也會空白，直接寫出來。
+    // 這段要先於其他程式執行，所以直接寫在頁面裡（index.html 和 check.html 相同）；
+    // 只用舊語法，太舊的瀏覽器才讀得懂
+    (function () {
+      var KEY = 'bus.reloads';
+      var WAITS = [300, 500, 900, 1400, 2000]; // 每次重新載入前等多久（毫秒），也就是最多幾次
+      var failed = false;
+      var told = false;
+      function count() { try { return Number(sessionStorage.getItem(KEY)) || 0; } catch (e) { return WAITS.length; } }
+      function save(n) { try { sessionStorage.setItem(KEY, n); return true; } catch (e) { return false; } }
+      function whenBody(fn) {
+        if (document.body) fn();
+        else addEventListener('DOMContentLoaded', fn);
+      }
+      function explain(message) {
+        var text = document.createElement('p');
+        text.textContent = message;
+        var again = document.createElement('button');
+        again.type = 'button';
+        again.className = 'button';
+        again.textContent = '重新載入';
+        again.onclick = function () { location.reload(); };
+        document.body.insertBefore(again, document.body.firstChild);
+        document.body.insertBefore(text, again);
+        return [text, again];
+      }
+      // 畫面還是空的才算：index.html 的 #app，check.html 的來源選單
+      function unreadable() {
+        var root = document.querySelector('#app, #source');
+        if (failed || told || !root || root.firstChild) return;
+        told = true;
+        var shown = explain('這個瀏覽器可能太舊，或網頁剛更新到一半。請過幾分鐘再重新載入。');
+        // 別人插進來的程式出錯時畫面其實沒事：畫出來了就收掉
+        new MutationObserver(function (changes, observer) {
+          if (!root.firstChild) return;
+          observer.disconnect();
+          shown.forEach(function (node) { node.parentNode.removeChild(node); });
+        }).observe(root, { childList: true });
+      }
+      addEventListener('error', function (event) {
+        var target = event.target;
+        // 語法錯誤、少了匯出、啟動時出錯：對象是 window
+        if (target === window) { whenBody(unreadable); return; }
+        // 有 data-optional 的（地圖程式）載不到時，畫面自己會處理
+        if (failed || (target.tagName !== 'SCRIPT' && target.tagName !== 'LINK') || target.getAttribute('data-optional') !== null) return;
+        failed = true;
+        var tries = count();
+        // 次數存不起來就不能自動重試，不然會一直重新載入
+        if (tries >= WAITS.length || !save(tries + 1)) {
+          save(0);
+          whenBody(function () { explain('有檔案沒有載入，請檢查網路後再試一次。'); });
+          return;
+        }
+        setTimeout(function () { location.reload(); }, WAITS[tries]);
+      }, true);
+      addEventListener('load', function () { if (!failed) save(0); });
+    })();
+  </script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 720px; padding: 12px; }
+    label { display: block; margin: 8px 0; }
+    input, select, button, textarea { font-size: 16px; padding: 6px; }
+    button { margin: 4px 4px 4px 0; }
+    textarea { width: 100%; box-sizing: border-box; }
+    .table { overflow-x: auto; }
+    table { border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; white-space: nowrap; }
+    /* 要整張看得到的表格，折行才放得下手機 */
+    .wrap th, .wrap td { white-space: normal; padding: 4px; vertical-align: top; }
+    .wrap td:nth-child(2) { white-space: nowrap; }
+    #status { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>連線檢查</h1>
+  <p>金鑰只存在這個瀏覽器，不會放進網址或複製的結果。</p>
+  <p><strong>這裡要填的不是 TDX 的登入帳號和密碼。</strong>請先登入
+    <a href="https://tdx.transportdata.tw/" target="_blank" rel="noopener">TDX</a>，再開
+    <a href="https://tdx.transportdata.tw/user/dataservice/key" target="_blank" rel="noopener">會員中心的金鑰頁面</a>，
+    複製那裡的 Client Id 和 Client Secret。</p>
+  <!-- 刻意不用 form，避免金鑰被當成網址參數送出 -->
+  <label>Client Id <input id="key-id" type="text" autocomplete="off" spellcheck="false"></label>
+  <label>Client Secret <input id="key-secret" type="password" autocomplete="new-password"></label>
+  <p id="key-state"></p>
+  <button type="button" id="clear">清除金鑰</button>
+
+  <h2>檢查</h2>
+  <button type="button" id="connect">檢查連線</button>
+  <button type="button" id="bearing">檢查站牌方位</button>
+  <label>資料來源 <select id="source"></select></label>
+  <label>路線名稱 <input id="route" type="text" autocomplete="off"></label>
+  <button type="button" id="measure">量回報間隔</button>
+  <button type="button" id="count">數一數車</button>
+  <button type="button" id="stop" disabled>停止</button>
+  <p id="measure-note"></p>
+  <p id="status" role="status"></p>
+  <div id="refused" hidden>
+    <button type="button" id="retry">再試一次</button>
+    <button type="button" id="rekey">重新輸入金鑰</button>
+  </div>
+
+  <h2>結果</h2>
+  <button type="button" id="copy">複製結果</button>
+  <textarea id="copy-box" rows="8" readonly hidden></textarea>
+  <div id="out"></div>
+
+  <script type="module" src="./v-0a5bcd618790/js/check.js"></script>
+</body>
+</html>

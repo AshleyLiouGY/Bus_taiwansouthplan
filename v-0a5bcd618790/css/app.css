@@ -1,0 +1,268 @@
+/* 顏色和字級照 mockups/map-view.html 的 B。只做淺色 */
+:root {
+  color-scheme: light;
+  --ink: #17293d; --ink-2: #55657a; --paper: #f4f5f2; --card: #ffffff; --line: #d6dad3;
+  --bus: #ffc531; --stop: #d9432a; --me: #1668d9; --ride: #6d8fb5; --idle: #a9b2b8; --gone: #e3e6e2;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--paper); color: var(--ink); line-height: 1.55; font-size: 16px; overflow-wrap: anywhere;
+  font-family: "Noto Sans TC", "Microsoft JhengHei UI", "PingFang TC", system-ui, sans-serif; }
+main { max-width: 480px; margin: 0 auto; padding: 8px 12px 40px; }
+h1 { font-size: 20px; line-height: 1.35; flex: 1; min-width: 0; text-wrap: balance; }
+h2 { font-size: 16px; margin: 20px 0 6px; }
+ul { list-style: none; padding: 0; }
+a { color: var(--ink); }
+.top { display: flex; align-items: center; gap: 10px; padding: 4px 0 10px; }
+
+button, .button { font: inherit; font-size: 16px; color: var(--ink); background: var(--card); cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; min-height: 44px; min-width: 44px;
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.back { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; white-space: nowrap; text-decoration: none; }
+button:disabled { opacity: .55; }
+button.primary, .button.primary { background: var(--bus); border-color: var(--bus); font-weight: 700; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--ride); outline-offset: 2px; }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.tab { flex: 1; }
+.tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
+.field { margin: 8px 0; }
+.field label { display: block; font-size: 14px; color: var(--ink-2); }
+input { font: inherit; font-size: 16px; width: 100%; min-height: 44px; padding: 8px 10px; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+/* 「從」和兩個按鈕同一列；字放大放不下時按鈕換到下一行 */
+.from-line { display: flex; flex-wrap: wrap; gap: 8px; }
+.from-line input { flex: 1 1 9em; width: auto; min-width: 0; }
+.from-line .me { margin-left: auto; }
+.where-state { margin-top: 6px; }
+.submit { width: 100%; margin-top: 4px; }
+.suggest .kind { flex: none; font-size: 13px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }
+.suggest .retry { margin-left: 8px; }
+.history .status:not(:empty) { margin-top: 8px; }
+.suggest li, .routes li, .recent li { margin-top: 6px; }
+.item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; text-align: left;
+  justify-content: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 12px; text-decoration: none; }
+.empty, .hint { color: var(--ink-2); padding: 8px 0; }
+
+.badge { background: var(--bus); font-weight: 800; font-size: 20px; line-height: 1.3; border-radius: 9px;
+  padding: 5px 8px; min-width: 56px; max-width: 34%; text-align: center; flex: none;
+  font-variant-numeric: tabular-nums; }
+.body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.rows { display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px; text-decoration: none; }
+.line { display: flex; gap: 6px; align-items: flex-start; }
+.icon { flex: none; width: 20px; height: 20px; margin-top: 3px; }
+.icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; }
+.main { font-size: 20px; font-weight: 800; line-height: 1.3; min-width: 0; text-wrap: balance; font-variant-numeric: tabular-nums; }
+.sub { font-size: 13px; color: var(--ink-2); }
+.board, .ride, .alight { font-size: 13px; }
+.board { color: var(--stop); font-weight: 700; margin-top: 4px; }
+.ride, .alight { color: var(--ink-2); }
+.row[data-icon="departed"], .row[data-icon="unknown"], .row[data-icon="maybeGone"] { border-style: dashed;
+  border-color: var(--ink-2); }
+/* 目的地的列：幾點到達放在大字右邊，放不下就換行 */
+.line.wraps { flex-wrap: wrap; }
+.arrive { margin-left: auto; font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.missed { display: flex; gap: 6px; font-size: 13px; }
+.missed svg { flex: none; width: 16px; height: 16px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; }
+/* 轉車的列：牌子只有第一班車的號碼，上面接一塊「轉車先搭」；再搭哪些車寫粗一點 */
+.lead { flex: none; max-width: 34%; min-width: 56px; display: flex; flex-direction: column; }
+.lead .badge { max-width: none; border-top-left-radius: 0; border-top-right-radius: 0; }
+.change-tag { background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; text-align: center; white-space: nowrap; padding: 0 2px; border-radius: 9px 9px 0 0; }
+.then, .onward { font-size: 13px; }
+.then { font-weight: 700; }
+.onward { color: var(--ink-2); }
+.away .button, .away button { margin-bottom: 8px; }
+.wider { margin-top: 12px; }
+.note { padding: 2px 0 8px; font-weight: 700; }
+.more-ways { width: 100%; margin-top: 8px; }
+.fold { margin-top: 10px; }
+.fold summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.fold summary::before { content: "▸"; }
+.fold[open] summary::before { content: "▾"; }
+
+/* 地圖。Leaflet 的樣式比較晚載入，要蓋掉的選擇器寫長一點 */
+.map-area { position: relative; isolation: isolate; height: clamp(220px, 34vh, 340px); border: 1px solid var(--line);
+  border-radius: 12px; overflow: hidden; background: #e8ebe4; }
+.map { position: absolute; inset: 0; }
+.map-area .leaflet-container { font: inherit; background: none; }
+.map-area .map .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 22px; color: var(--ink); }
+.map-area .leaflet-control-attribution { font-size: 11px; color: var(--ink-2); }
+.map-note { position: absolute; z-index: 1001; inset: auto 0 0; padding: 8px 12px; text-align: center; background: var(--card);
+  border-top: 1px solid var(--line); font-weight: 700; }
+.map-caption { position: absolute; z-index: 1000; top: 8px; right: 8px; padding: 2px 8px; border-radius: 6px; background: var(--card);
+  font-size: 13px; }
+.map-back { position: absolute; z-index: 1000; left: 50%; bottom: 24px; transform: translateX(-50%); font-weight: 700;
+  box-shadow: 0 2px 8px rgba(23, 41, 61, .3); }
+.map-area path.map-road { stroke: #7f8b93; stroke-opacity: .75; }
+.map-area path.map-ride { stroke: #2f6db3; }
+.map-area path.map-wait { stroke: var(--ink); }
+.map-area path.map-band { stroke: var(--bus); stroke-opacity: .55; }
+.map-area path.map-stop { stroke: var(--ink-2); stroke-width: 2; fill: #fff; fill-opacity: 1; }
+.map-pin > * { position: absolute; left: 0; top: 0; display: block; }
+.map-dot { position: absolute; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff;
+  background: var(--ink); box-shadow: 0 1px 3px rgba(23, 41, 61, .5); }
+.map-board .map-dot { background: var(--stop); width: 22px; height: 22px; }
+.map-opposite .map-dot { background: #7c868c; width: 15px; height: 15px; }
+.map-label { position: absolute; max-width: 170px; padding: 2px 7px; border-radius: 6px; background: var(--ink); color: #fff;
+  font-size: 12px; font-weight: 700; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-board .map-label { background: var(--stop); }
+.map-opposite .map-label { background: var(--card); color: var(--ink-2); }
+[data-side="up"] .map-label { transform: translate(-50%, calc(-100% - 14px)); }
+[data-side="down"] .map-label { transform: translate(-50%, 14px); }
+[data-side="right"] .map-label { transform: translate(15px, -50%); }
+[data-side="left"] .map-label { transform: translate(calc(-100% - 15px), -50%); }
+/* 縮小時對面的站牌和上車站疊在一起，分不出來 */
+.map:not(.map-close) .map-opposite { display: none; }
+.map-arrow::before { content: ""; position: absolute; left: -10px; top: 18px; width: 20px; height: 30px; background: var(--ink);
+  clip-path: polygon(50% 0, 100% 45%, 68% 45%, 68% 100%, 32% 100%, 32% 45%, 0 45%); }
+.map-arrow { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff); }
+.map-face { position: absolute; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid var(--ink);
+  background: var(--bus); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; line-height: 1;
+  white-space: nowrap; font-variant-numeric: tabular-nums; }
+.map-face svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.map-nub { position: absolute; }
+.map-nub::before { content: ""; position: absolute; left: -10px; top: -30px; width: 20px; height: 14px; background: var(--ink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.map-bus[data-look="lost"] .map-face { background: #fff; border-style: dashed; }
+.map-bus[data-look="gone"] .map-face { background: var(--gone); border-color: var(--ink-2); color: var(--ink-2); }
+.map-bus[data-look="gone"] .map-nub::before { background: var(--ink-2); }
+
+/* 我的位置：藍點、白邊，淡色的圈是誤差 */
+.map-me .map-dot { background: var(--me); width: 16px; height: 16px; }
+.map-me .map-label { background: var(--me); }
+.map-area path.map-me-ring { stroke: var(--me); stroke-opacity: .35; stroke-width: 1; fill: var(--me); fill-opacity: .12; }
+
+/* 追蹤畫面的狀態 */
+.track-status { margin-top: 10px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.track-line { display: flex; gap: 12px; align-items: flex-start; min-height: 52px; }
+.track-status .board { font-size: 15px; margin-top: 8px; }
+.walk { font-size: 15px; }
+.others { font-weight: 700; margin-top: 6px; }
+.place, .last { font-size: 13px; color: var(--ink-2); }
+
+/* 轉車的第一段：在哪裡下車、換哪些車。連結靠右，和「幾點算的」同一行，不多佔高度 */
+.next-leg { margin-top: 8px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.next-to { font-size: 15px; font-weight: 700; }
+/* 一個號碼不拆成兩行，「紅13」拆開會看成別的車 */
+.next-bus { display: inline-block; max-width: 100%; }
+.next-more, .next-note { font-size: 13px; }
+.next-line { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.next-at { font-size: 13px; color: var(--ink-2); }
+.next-line .button { margin-left: auto; }
+
+/* 站序條：左邊是線和車，右邊是站名 */
+.strip { position: relative; margin-top: 12px; }
+.stops { list-style: none; padding: 0; }
+.stop, .fold-row { position: relative; display: flex; align-items: stretch; min-height: 44px; }
+.rail { position: relative; flex: none; width: 72px; }
+.rail::before { content: ""; position: absolute; left: 34px; top: 0; bottom: 0; width: 4px; background: var(--idle); }
+.stop[data-part="ride"] .rail::before, .fold-row .rail::before { background: var(--ride); }
+.stop:first-child .rail::before { top: 50%; }
+.stop:last-child .rail::before { bottom: 50%; background: var(--ride); }
+.stop[data-part="board"] .rail::before { background: linear-gradient(var(--idle) 50%, var(--ride) 50%); }
+.stop[data-part="board"]:first-child .rail::before { background: var(--ride); }
+.stop .rail::after { content: ""; position: absolute; left: 36px; top: 50%; width: 11px; height: 11px; border-radius: 50%;
+  transform: translate(-50%, -50%); background: #fff; border: 2px solid var(--ink-2); }
+.stop[data-part="board"] .rail::after { width: 18px; height: 18px; background: var(--stop); border-color: #fff; }
+.stop[data-part="to"] .rail::after, .stop[data-part="end"] .rail::after { width: 18px; height: 18px; background: var(--ink); border-color: #fff; }
+.stop-body { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 15px; line-height: 1.35; }
+button.stop-body { justify-content: flex-start; text-align: left; border: 0; background: none; border-radius: 0; }
+.name { flex: 1; min-width: 0; }
+.role { flex: none; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; }
+.role svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.stop[data-part="board"] .stop-body, .stop[data-part="to"] .stop-body, .stop[data-part="end"] .stop-body { font-weight: 700; }
+.stop[data-part="board"] .role { color: var(--stop); }
+.fold-row button { margin: 4px 0; }
+.strip-bus { position: absolute; left: 36px; transform: translate(-50%, -50%); min-width: 40px; max-width: 66px; padding: 0 5px;
+  border: 2px solid var(--ink); border-radius: 8px; background: var(--bus); font-size: 13px; font-weight: 800; line-height: 1.55;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.strip-bus[data-look="lost"] { background: #fff; border-style: dashed; }
+.strip-bus[data-look="gone"] { background: var(--gone); border-color: var(--ink-2); color: var(--ink-2); }
+.strip-band { position: absolute; left: 36px; width: 26px; margin: -13px 0; padding: 13px 0; box-sizing: content-box;
+  transform: translateX(-50%); border-radius: 13px; background: var(--bus); opacity: .5; }
+
+/* 查路線：上面是地圖和現在的情況，下面列出每一站，車的那一列在它最後經過的站之後 */
+.route-sub, .direction { font-size: 14px; color: var(--ink-2); margin: -6px 0 10px; }
+.direction { font-weight: 700; margin: 0 0 10px; color: var(--ink); }
+.directions .tab[aria-pressed="true"]::before { content: "✓"; content: "✓" / ""; margin-right: 6px; }
+.route-head { background: var(--paper); padding-bottom: 6px; }
+.route-card { margin-top: 8px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.route-summary { font-weight: 700; min-width: 0; font-variant-numeric: tabular-nums; }
+.route-detail { display: flex; align-items: center; min-height: 66px; }
+.route-hint { font-size: 14px; color: var(--ink-2); }
+.route-chosen { display: flex; align-items: center; gap: 10px; width: 100%; }
+.chosen-words { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.chosen-plate { font-size: 16px; font-weight: 800; }
+.chosen-sub { color: var(--ink-2); font-size: 13px; }
+.route-chosen button { flex: none; font-size: 14px; padding: 8px 10px; }
+.route-stops { list-style: none; padding: 0; margin-top: 4px; overflow-anchor: none; }
+.route-stops > li { position: relative; display: flex; align-items: stretch; }
+.route-stops .stop .rail::before { background: var(--idle); }
+.route-stops .stop:last-child .rail::before { background: var(--idle); }
+.route-stops .bus-row:first-child .rail::before { top: 50%; }
+.route-stops .bus-row:last-child .rail::before { bottom: 50%; }
+.route-stops .stop-more:last-child .rail::before { display: none; }
+.eta { flex: none; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bus-row { min-height: 56px; }
+/* 整列都能點，車牌疊在左邊的線上 */
+button.bus-body { position: relative; flex: 1; min-width: 0; margin-left: -72px; padding: 4px 0; gap: 0; justify-content: flex-start; text-align: left;
+  border: 0; border-radius: 10px; background: none; font-size: 15px; line-height: 1.35; }
+.bus-tag { flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 66px; margin: 0 6px 0 3px; padding: 2px 3px; white-space: nowrap;
+  border: 2px solid var(--ink); border-radius: 8px; background: var(--bus); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.bus-tag .icon, .bus-tag .icon svg { width: 16px; height: 16px; margin: 0; }
+.bus-body[data-look="lost"] .bus-tag { background: #fff; border-style: dashed; }
+.bus-words { min-width: 0; display: flex; flex-direction: column; font-weight: 700; }
+.bus-words .age { font-size: 13px; font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+button.bus-body[aria-pressed="true"] { background: var(--card); box-shadow: inset 0 0 0 2px var(--ink); }
+.more-body { flex: 1; min-width: 0; padding: 0 0 12px; }
+.more-body p { font-variant-numeric: tabular-nums; }
+.more-body .button { margin-top: 8px; }
+/* 一條路線上有很多輛車，圖示小一點才不會疊在一起；可以點的範圍仍是 48 */
+.route-head .map-face { width: 34px; height: 34px; font-size: 11px; }
+.route-head .map-nub::before { top: -27px; }
+.map-tap { position: absolute; width: 48px; height: 48px; transform: translate(-50%, -50%); }
+.route-head .map-chosen .map-nub::before { top: -34px; }
+.map-chosen .map-face { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink); }
+/* 不佔掉太多畫面時（見 pinned.js）地圖留在上面，點下面的車才看得到它在哪裡 */
+.route-head.pinned { position: sticky; top: 0; z-index: 2; }
+.ruler { position: absolute; visibility: hidden; }
+.route-head .map-area { height: clamp(200px, 30vh, 320px); }
+.route-stops button, .route-stops a { scroll-margin-top: var(--head, 0px); }
+.stop-more { scroll-margin-bottom: 8px; }
+
+.message { font-size: 20px; font-weight: 800; padding: 24px 0 4px; text-wrap: balance; }
+.banner { border: 2px solid var(--stop); border-radius: 12px; background: var(--card); padding: 10px 12px;
+  margin-bottom: 10px; font-weight: 700; }
+.banner .button { margin-top: 8px; }
+.updated { font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+.wait { font-size: 14px; color: var(--ink-2); margin-bottom: 10px; }
+.save-failed { max-width: 456px; margin: 8px auto; }
+.record { margin-top: 16px; }
+.record-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.record-time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.record-marks button { flex: 1 1 8em; }
+.record-said { font-weight: 700; }
+.record-said:not(:empty) { margin-top: 8px; }
+.record .hint { font-size: 13px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.notice { margin-bottom: 8px; }
+.notice strong { display: block; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.status { font-weight: 700; text-wrap: balance; }
+.usage { color: var(--ink-2); margin-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* 資料來源 */
+.credit { margin-top: 24px; font-size: 12px; color: var(--ink-2); }
+.credit + .credit { margin-top: 4px; }
+.sources { margin-top: 24px; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.sources p { margin-top: 6px; }
